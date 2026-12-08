@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:weather_bloc_app/models/weather_class.dart';
-import '../constant/utils.dart';
+import 'package:weather_bloc_app/constant/utils.dart';
+import 'package:weather_bloc_app/model/weather_class.dart';
 
 class ApiServices {
   Future<WeatherClass> getWeatherData(String city) async {
@@ -18,8 +18,10 @@ class ApiServices {
 
   Future<void> postSearchCity(String city) async {
     const String url = "https://jsonplaceholder.typicode.com/posts";
-    await http.post(Uri.parse(url),
-        body: jsonEncode({'city': city}),
-        headers: {'Content-Type': 'application/json'});
+    await http.post(
+      Uri.parse(url),
+      body: jsonEncode({'city': city}),
+      headers: {'Content-Type': 'application/json'},
+    );
   }
 }

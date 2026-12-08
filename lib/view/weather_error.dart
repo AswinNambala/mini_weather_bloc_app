@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:weather_bloc_app/bloc/weather_bloc.dart';
-import 'package:weather_bloc_app/bloc/weather_event.dart';
 import 'package:weather_bloc_app/constant/utils.dart';
+import 'package:weather_bloc_app/controller/weather_controller.dart';
 import 'package:weather_bloc_app/view/home_screen.dart';
 
 class WeatherErrorScreen extends StatelessWidget {
@@ -65,7 +63,8 @@ class WeatherErrorScreen extends StatelessWidget {
                 ),
               ),
               onPressed: () {
-                context.read<WeatherBloc>().add(FetchWeather(city));
+                WeatherControllerProvider.of(context, listen: false)
+                    .fetchWeather(city);
               },
               child:const Text(
                 'Retry',

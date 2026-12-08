@@ -1,12 +1,10 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:weather_bloc_app/bloc/weather_bloc.dart';
-import 'package:weather_bloc_app/bloc/weather_event.dart';
 import 'package:weather_bloc_app/constant/utils.dart';
-import 'package:weather_bloc_app/models/weather_class.dart';
+import 'package:weather_bloc_app/controller/weather_controller.dart';
+import 'package:weather_bloc_app/model/weather_class.dart';
 import 'package:weather_bloc_app/view/home_screen.dart';
 
 class WeatherDetails extends StatelessWidget {
@@ -22,7 +20,7 @@ class WeatherDetails extends StatelessWidget {
     // ignore: deprecated_member_use
     return WillPopScope(
       onWillPop: () async {
-        context.read<WeatherBloc>().add(ClearWeather());
+        WeatherControllerProvider.of(context, listen: false).clearWeather();
         return true;
       },
       child: Scaffold(

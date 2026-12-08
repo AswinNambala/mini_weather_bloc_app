@@ -1,9 +1,11 @@
-import 'package:weather_bloc_app/models/weather_class.dart';
-import 'package:weather_bloc_app/service/api_service.dart';
+import 'package:weather_bloc_app/model/api_service.dart';
+import 'package:weather_bloc_app/model/weather_class.dart';
 
 class WeatherRepository {
-  ApiServices apiServices = ApiServices();
+  final ApiServices apiServices;
+
   WeatherRepository(this.apiServices);
+
   Future<WeatherClass> fetchWeatherData(String city) {
     return apiServices.getWeatherData(city);
   }
