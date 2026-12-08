@@ -1,38 +1,31 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:google_fonts/google_fonts.dart';
 import 'package:weather_bloc_app/controller/weather_controller.dart';
 import 'package:weather_bloc_app/main.dart';
-import 'package:weather_bloc_app/model/api_service.dart';
-import 'package:weather_bloc_app/model/weather_repository.dart';
+import 'package:weather_bloc_app/view/home_screen.dart';
+import 'package:weather_bloc_app/view/splash_screen.dart';
+import 'helpers/test_helpers.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    final repository = WeatherRepository(ApiServices());
-    final controller = WeatherController(repository);
-    await tester.pumpWidget(WeatherControllerProvider(
-      controller: controller,
-      child: MyApp(controller),
-    ));
+  testWidgets('MyApp launches SplashScreen and transitions to HomePage',
+      (WidgetTester tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    final controller = WeatherController(FakeWeatherRepository());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      WeatherControllerProvider(
+        controller: controller,
+        child: MyApp(controller),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.text('Weather App'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.text('Search Weather'), findsOneWidget);
   });
 }
