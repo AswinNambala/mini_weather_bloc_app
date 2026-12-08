@@ -54,6 +54,9 @@ flutter_launcher_icons:
 flutter_native_splash:
   # Top color of your gradient, so the native screen blends into your splash
   color: "#4facfe"
+  background_image: assets/splash_gradient.png
+  image: assets/weather.png
+  fullscreen: true
   # Optional: matches your full gradient on Android 11 and below.
   # Create a gradient PNG (top #4facfe -> bottom #00f2fe) and uncomment:
   # background_image: assets/splash_gradient.png
