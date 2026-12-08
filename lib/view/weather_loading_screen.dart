@@ -46,25 +46,26 @@ class _WheatherLoadingState extends State<WheatherLoading>
   void _onControllerChanged() {
     if (!mounted || _hasNavigated || _controller == null) return;
 
-    if (_controller!.status == WeatherStatus.loaded &&
-        _controller!.weather != null) {
+    final loadedWeather = _controller!.weather;
+    if (_controller!.status == WeatherStatus.loaded && loadedWeather != null) {
       _hasNavigated = true;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (context) => WeatherDetails(
-            weatherObject: _controller!.weather!,
+            weatherObject: loadedWeather,
           ),
         ),
       );
     } else if (_controller!.status == WeatherStatus.error) {
       _hasNavigated = true;
+      final failedCity = _controller!.errorCity;
       log('loading page [${_controller!.errorMessage}]');
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (context) => WeatherErrorScreen(
-            city: _controller!.errorCity,
+            city: failedCity,
           ),
         ),
       );
