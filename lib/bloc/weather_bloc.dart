@@ -25,5 +25,8 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
         emit(WeatherError(e.toString(), event.city));
       }
     });
+    on<ClearWeather>((event, emit) {
+      emit(WeatherInital());
+    });
   }
 }

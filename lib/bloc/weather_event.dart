@@ -11,3 +11,4 @@ class FetchWeather extends WeatherEvent {
   @override
   List<Object> get props => [city];
 }
+class ClearWeather extends WeatherEvent{}
