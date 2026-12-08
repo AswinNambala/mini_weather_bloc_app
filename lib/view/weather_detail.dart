@@ -8,7 +8,6 @@ import 'package:weather_bloc_app/bloc/weather_event.dart';
 import 'package:weather_bloc_app/constant/utils.dart';
 import 'package:weather_bloc_app/models/weather_class.dart';
 import 'package:weather_bloc_app/view/home_screen.dart';
-import 'package:weather_icons/weather_icons.dart';
 
 class WeatherDetails extends StatelessWidget {
   const WeatherDetails({super.key, required this.weatherObject});
@@ -87,8 +86,8 @@ class WeatherDetails extends StatelessWidget {
                   children: [
                     Column(
                       children: [
-                        const BoxedIcon(
-                          WeatherIcons.humidity,
+                        const Icon(
+                          Icons.water_drop,
                           size: 40,
                           color: Colors.blue,
                         ),
@@ -105,8 +104,8 @@ class WeatherDetails extends StatelessWidget {
                     ),
                     Column(
                       children: [
-                        const BoxedIcon(
-                          WeatherIcons.strong_wind,
+                        const Icon(
+                          Icons.air,
                           size: 40,
                           color: Colors.blue,
                         ),
@@ -123,8 +122,8 @@ class WeatherDetails extends StatelessWidget {
                     ),
                     Column(
                       children: [
-                        const BoxedIcon(
-                          WeatherIcons.barometer,
+                        const Icon(
+                          Icons.speed,
                           size: 40,
                           color: Colors.blue,
                         ),
