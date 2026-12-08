@@ -8,15 +8,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:weather_bloc_app/controller/weather_controller.dart';
 import 'package:weather_bloc_app/main.dart';
-import 'package:weather_bloc_app/respository/weather_respository.dart';
-import 'package:weather_bloc_app/service/api_service.dart';
+import 'package:weather_bloc_app/model/api_service.dart';
+import 'package:weather_bloc_app/model/weather_repository.dart';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
     final repository = WeatherRepository(ApiServices());
-    await tester.pumpWidget(MyApp(repository));
+    final controller = WeatherController(repository);
+    await tester.pumpWidget(WeatherControllerProvider(
+      controller: controller,
+      child: MyApp(controller),
+    ));
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);

@@ -1,56 +1,91 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:weather_bloc_app/bloc/weather_bloc.dart';
-import 'package:weather_bloc_app/bloc/weather_state.dart';
 import 'package:weather_bloc_app/constant/utils.dart';
+import 'package:weather_bloc_app/controller/weather_controller.dart';
 import 'package:weather_bloc_app/view/weather_detail.dart';
 import 'package:weather_bloc_app/view/weather_error.dart';
 
-class WheatherLoading extends StatelessWidget {
+class WheatherLoading extends StatefulWidget {
   const WheatherLoading({super.key});
 
   @override
+  State<WheatherLoading> createState() => _WheatherLoadingState();
+}
+
+class _WheatherLoadingState extends State<WheatherLoading> {
+  WeatherController? _controller;
+  bool _hasNavigated = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = WeatherControllerProvider.of(context, listen: false);
+    if (_controller != controller) {
+      _controller?.removeListener(_onControllerChanged);
+      _controller = controller;
+      _controller!.addListener(_onControllerChanged);
+    }
+  }
+
+  void _onControllerChanged() {
+    if (!mounted || _hasNavigated || _controller == null) return;
+
+    if (_controller!.status == WeatherStatus.loaded &&
+        _controller!.weather != null) {
+      _hasNavigated = true;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => WeatherDetails(
+            weatherObject: _controller!.weather!,
+          ),
+        ),
+      );
+    } else if (_controller!.status == WeatherStatus.error) {
+      _hasNavigated = true;
+      log('loading page [${_controller!.errorMessage}]');
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => WeatherErrorScreen(
+            city: _controller!.errorCity,
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.removeListener(_onControllerChanged);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final controller = WeatherControllerProvider.of(context, listen: false);
+
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title:const Text(
+        title: const Text(
           'Weather App',
           style: TextStyle(fontSize: 32, fontWeight: FontWeight.w500),
         ),
       ),
       backgroundColor: backGroundColor,
-      body: BlocConsumer<WeatherBloc, WeatherState>(
-        listener: (context, state) {
-          if (state is WeatherLoaded) {
-            Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => WeatherDetails(
-                          weatherObject: state.weather,
-                        )));
-          }
-          if (state is WeatherError) {
-            log('loading page ${state.props.toString()}');
-            Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => WeatherErrorScreen(
-                          city: state.city,
-                        )));
-          }
-        },
-        builder: (context, state) {
+      body: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
           double progress = 0;
-          if (state is WeatherLoading) {
-            progress = state.progress;
+          if (controller.status == WeatherStatus.loading) {
+            progress = controller.progress;
           }
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-              const  Stack(
+                const Stack(
                   alignment: Alignment.center,
                   children: [
                     SizedBox(

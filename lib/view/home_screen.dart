@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:weather_bloc_app/bloc/weather_bloc.dart';
-import 'package:weather_bloc_app/bloc/weather_event.dart';
 import 'package:weather_bloc_app/constant/utils.dart';
+import 'package:weather_bloc_app/controller/weather_controller.dart';
 import 'package:weather_bloc_app/view/weather_loading_screen.dart';
 import 'package:weather_bloc_app/view/widget/snack_bar.dart';
 
@@ -111,7 +109,8 @@ class _HomePageState extends State<HomePage> {
 
   void loading() {
     if (searchCtrl.text.isNotEmpty) {
-      context.read<WeatherBloc>().add(FetchWeather(searchCtrl.text));
+      WeatherControllerProvider.of(context, listen: false)
+          .fetchWeather(searchCtrl.text);
       searchCtrl.clear();
       Navigator.of(context).push(
           MaterialPageRoute(builder: (context) => const WheatherLoading()));
