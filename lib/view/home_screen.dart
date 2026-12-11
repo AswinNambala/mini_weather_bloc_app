@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:weather_bloc_app/constant/app_theme.dart';
 import 'package:weather_bloc_app/controller/weather_controller.dart';
 import 'package:weather_bloc_app/view/weather_loading_screen.dart';
@@ -59,8 +59,8 @@ class _HomePageState extends State<HomePage> {
     } else {
       showGlassSnackBar(
         context,
-        'Error Identified',
-        'Please enter any city name to see weather',
+        'City Name Required',
+        'Please enter a city name to check the weather.',
       );
     }
   }

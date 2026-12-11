@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:weather_bloc_app/constant/utils.dart';
 import 'package:weather_bloc_app/model/api_service.dart';
+import 'package:weather_bloc_app/model/weather_exception.dart';
 
 void main() {
   group('ApiServices', () {
@@ -40,7 +43,8 @@ void main() {
       expect(weather.description, 'light rain');
     });
 
-    test('getWeatherData throws exception on non-200 response', () async {
+    test('getWeatherData throws cityNotFound WeatherException on HTTP 404',
+        () async {
       final mockClient = MockClient(
         (_) async => http.Response('{"message":"city not found"}', 404),
       );
@@ -50,11 +54,100 @@ void main() {
       expect(
         () => api.getWeatherData('UnknownCity'),
         throwsA(
-          isA<Exception>().having(
-            (e) => e.toString(),
-            'message',
-            contains('failed to load weather data'),
-          ),
+          isA<WeatherException>()
+              .having((e) => e.type, 'type', WeatherErrorType.cityNotFound)
+              .having((e) => e.title, 'title', 'City Not Found')
+              .having((e) => e.message, 'message', contains('UnknownCity')),
+        ),
+      );
+    });
+
+    test('getWeatherData throws noInternet WeatherException on SocketException',
+        () async {
+      final mockClient = MockClient(
+        (_) async => throw const SocketException('Failed host lookup'),
+      );
+
+      final api = ApiServices(client: mockClient);
+
+      expect(
+        () => api.getWeatherData('London'),
+        throwsA(
+          isA<WeatherException>()
+              .having((e) => e.type, 'type', WeatherErrorType.noInternet)
+              .having((e) => e.title, 'title', 'No Internet Connection'),
+        ),
+      );
+    });
+
+    test('getWeatherData throws timeout WeatherException on TimeoutException',
+        () async {
+      final mockClient = MockClient(
+        (_) async => throw TimeoutException('Request timed out'),
+      );
+
+      final api = ApiServices(client: mockClient);
+
+      expect(
+        () => api.getWeatherData('London'),
+        throwsA(
+          isA<WeatherException>()
+              .having((e) => e.type, 'type', WeatherErrorType.timeout)
+              .having((e) => e.title, 'title', 'Connection Timed Out'),
+        ),
+      );
+    });
+
+    test('getWeatherData throws serverError WeatherException on HTTP 503',
+        () async {
+      final mockClient = MockClient(
+        (_) async => http.Response('Service Unavailable', 503),
+      );
+
+      final api = ApiServices(client: mockClient);
+
+      expect(
+        () => api.getWeatherData('London'),
+        throwsA(
+          isA<WeatherException>()
+              .having((e) => e.type, 'type', WeatherErrorType.serverError)
+              .having((e) => e.title, 'title', 'Weather Service Down'),
+        ),
+      );
+    });
+
+    test('getWeatherData throws rateLimited WeatherException on HTTP 429',
+        () async {
+      final mockClient = MockClient(
+        (_) async => http.Response('Too Many Requests', 429),
+      );
+
+      final api = ApiServices(client: mockClient);
+
+      expect(
+        () => api.getWeatherData('London'),
+        throwsA(
+          isA<WeatherException>()
+              .having((e) => e.type, 'type', WeatherErrorType.rateLimited)
+              .having((e) => e.title, 'title', 'Too Many Requests'),
+        ),
+      );
+    });
+
+    test('getWeatherData throws invalidData WeatherException on malformed JSON',
+        () async {
+      final mockClient = MockClient(
+        (_) async => http.Response('not-valid-json', 200),
+      );
+
+      final api = ApiServices(client: mockClient);
+
+      expect(
+        () => api.getWeatherData('London'),
+        throwsA(
+          isA<WeatherException>()
+              .having((e) => e.type, 'type', WeatherErrorType.invalidData)
+              .having((e) => e.title, 'title', 'Unexpected Response'),
         ),
       );
     });

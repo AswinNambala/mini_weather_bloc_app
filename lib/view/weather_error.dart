@@ -1,17 +1,56 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:weather_bloc_app/constant/app_theme.dart';
 import 'package:weather_bloc_app/controller/weather_controller.dart';
+import 'package:weather_bloc_app/model/weather_exception.dart';
 import 'package:weather_bloc_app/view/home_screen.dart';
 import 'package:weather_bloc_app/view/weather_loading_screen.dart';
 import 'package:weather_bloc_app/view/widget/glass_widgets.dart';
 
 class WeatherErrorScreen extends StatelessWidget {
   final String city;
-  const WeatherErrorScreen({super.key, required this.city});
+  final WeatherErrorType? errorType;
+  final String? title;
+  final String? message;
+
+  const WeatherErrorScreen({
+    super.key,
+    required this.city,
+    this.errorType,
+    this.title,
+    this.message,
+  });
+
+  IconData _iconForError(WeatherErrorType type) {
+    switch (type) {
+      case WeatherErrorType.noInternet:
+        return Icons.wifi_off_rounded;
+      case WeatherErrorType.timeout:
+        return Icons.timer_off_outlined;
+      case WeatherErrorType.cityNotFound:
+        return Icons.location_off_rounded;
+      case WeatherErrorType.unauthorized:
+        return Icons.lock_outline_rounded;
+      case WeatherErrorType.rateLimited:
+        return Icons.hourglass_empty_rounded;
+      case WeatherErrorType.serverError:
+        return Icons.cloud_off_rounded;
+      case WeatherErrorType.invalidData:
+      case WeatherErrorType.unknown:
+        return Icons.error_outline_rounded;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final controller = WeatherControllerProvider.of(context);
+    final resolvedType =
+        errorType ?? controller.errorType ?? WeatherErrorType.unknown;
+    final fallbackError = WeatherException.unknown();
+    final resolvedTitle =
+        title ?? controller.errorTitle ?? fallbackError.title;
+    final resolvedMessage =
+        message ?? controller.errorMessage ?? fallbackError.message;
+    final errorIcon = _iconForError(resolvedType);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primaryColor =
         isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
@@ -154,7 +193,7 @@ class WeatherErrorScreen extends StatelessWidget {
                                       ],
                                     ),
                                     child: Icon(
-                                      Icons.location_off_rounded,
+                                      errorIcon,
                                       color: onPrimaryColor,
                                       size: 24,
                                     ),
@@ -167,7 +206,7 @@ class WeatherErrorScreen extends StatelessWidget {
                           const SizedBox(height: 24),
 
                           Text(
-                            'City Not Found',
+                            resolvedTitle,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 24,
@@ -178,7 +217,7 @@ class WeatherErrorScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            "Please try again. We couldn't find the location you were looking for.",
+                            resolvedMessage,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 14,

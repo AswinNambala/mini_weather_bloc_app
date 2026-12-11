@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_bloc_app/controller/weather_controller.dart';
+import 'package:weather_bloc_app/model/weather_exception.dart';
 import 'package:weather_bloc_app/view/home_screen.dart';
 import 'package:weather_bloc_app/view/weather_detail.dart';
 import 'package:weather_bloc_app/view/weather_error.dart';
@@ -8,26 +9,60 @@ import '../helpers/test_helpers.dart';
 
 void main() {
   group('WeatherErrorScreen widget tests', () {
-    testWidgets('renders error message, Retry, and Cancel buttons',
+    testWidgets('renders city not found error, Retry, and Cancel buttons',
         (tester) async {
       final controller = WeatherController(FakeWeatherRepository());
+      final cityError = WeatherException.cityNotFound('Atlantis');
 
       await tester.pumpWidget(
         buildTestApp(
           controller: controller,
-          home: const WeatherErrorScreen(city: 'Atlantis'),
+          home: WeatherErrorScreen(
+            city: 'Atlantis',
+            errorType: cityError.type,
+            title: cityError.title,
+            message: cityError.message,
+          ),
         ),
       );
 
+      expect(find.byIcon(Icons.location_off_rounded), findsOneWidget);
       expect(find.text('City Not Found'), findsOneWidget);
       expect(
         find.text(
-          "Please try again. We couldn't find the location you were looking for.",
+          'We couldn\'t find weather data for "Atlantis". Please check the spelling and try again.',
         ),
         findsOneWidget,
       );
       expect(find.text('Retry'), findsOneWidget);
       expect(find.text('Cancel'), findsOneWidget);
+    });
+
+    testWidgets('renders no internet error with wifi off icon and proper message',
+        (tester) async {
+      final controller = WeatherController(FakeWeatherRepository());
+      final internetError = WeatherException.noInternet();
+
+      await tester.pumpWidget(
+        buildTestApp(
+          controller: controller,
+          home: WeatherErrorScreen(
+            city: 'London',
+            errorType: internetError.type,
+            title: internetError.title,
+            message: internetError.message,
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
+      expect(find.text('No Internet Connection'), findsOneWidget);
+      expect(
+        find.text(
+          'Your internet is turned off or unavailable. Please turn on Wi-Fi or mobile data and try again.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Retry button re-fetches weather and navigates to WeatherDetails on success',

@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_bloc_app/controller/weather_controller.dart';
+import 'package:weather_bloc_app/model/weather_exception.dart';
 import 'package:weather_bloc_app/view/home_screen.dart';
 import 'package:weather_bloc_app/view/weather_detail.dart';
 import 'package:weather_bloc_app/view/weather_error.dart';
@@ -47,10 +48,10 @@ void main() {
       expect(controller.status, WeatherStatus.initial);
     });
 
-    testWidgets('navigates to WeatherErrorScreen when fetch fails',
+    testWidgets('navigates to WeatherErrorScreen with city not found error',
         (tester) async {
       final repo = FakeWeatherRepository(
-        errorToThrow: Exception('failed to load weather data'),
+        errorToThrow: WeatherException.cityNotFound('InvalidCity'),
       );
       final controller = WeatherController(repo);
 
@@ -65,6 +66,28 @@ void main() {
 
       expect(find.byType(WeatherErrorScreen), findsOneWidget);
       expect(find.text('City Not Found'), findsOneWidget);
+      expect(find.byIcon(Icons.location_off_rounded), findsOneWidget);
+    });
+
+    testWidgets('navigates to WeatherErrorScreen with no internet error',
+        (tester) async {
+      final repo = FakeWeatherRepository(
+        errorToThrow: WeatherException.noInternet(),
+      );
+      final controller = WeatherController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(controller: controller, home: const WheatherLoading()),
+      );
+
+      controller.fetchWeather('London');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(WeatherErrorScreen), findsOneWidget);
+      expect(find.text('No Internet Connection'), findsOneWidget);
+      expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
     });
   });
 }
