@@ -8,7 +8,7 @@ A modern Flutter weather application built with **MVC architecture** and a glass
 
 Download and install the latest Android release directly from this repository:
 
-- **[Download Weather App v1.0.0 APK](releases/weather_app_v1.0.0.apk)** (`v1.0.0` • Android • ~57.8 MB)
+- **[Download Weather App v1.0.0 APK](releases/weather_app_v1.0.0.apk)** (`v1.0.0` • Android • ~56.9 MB)
 
 > **Installation note:** On your Android device, open the downloaded `weather_app_v1.0.0.apk` file and allow installation from unknown sources if prompted.
 
@@ -38,6 +38,7 @@ Download and install the latest Android release directly from this repository:
 - **Quick Search Experience:** Recent searches history chips and one-tap popular city cards (`Kochi`, `London`, `Reykjavik`).
 - **Detailed Weather Metrics:** Real-time temperature, humidity (`%`), wind speed (`km/h`), pressure (`hPa`), hourly strip, and 5-day forecast view.
 - **Native Splash & Animated Intro:** Configured with `flutter_native_splash` and an animated splash screen.
+- **Context-Aware Error Handling:** Distinct icons and clear, actionable messages for offline/no internet, timeouts, unknown cities, rate limits, and server issues.
 
 ---
 
@@ -51,6 +52,7 @@ lib/
 │   └── utils.dart                     # API key & shared constants
 ├── model/
 │   ├── weather_class.dart             # WeatherClass data model (fromJson)
+│   ├── weather_exception.dart         # Typed error model & user-friendly error messages
 │   ├── api_service.dart               # OpenWeatherMap & city POST HTTP client
 │   └── weather_repository.dart        # Data repository abstraction
 ├── controller/
@@ -60,7 +62,7 @@ lib/
     ├── home_screen.dart               # City search, recent searches & popular cities
     ├── weather_loading_screen.dart    # Animated progress ring & linear progress card
     ├── weather_detail.dart            # Weather-reactive details, metrics & forecast
-    ├── weather_error.dart             # City Not Found screen with Retry & Cancel
+    ├── weather_error.dart             # Context-aware error screen with Retry & Cancel
     └── widget/
         ├── glass_widgets.dart         # Reusable GlassContainer, GlassIconButton & badges
         └── snack_bar.dart             # Frosted glass validation snackbar
