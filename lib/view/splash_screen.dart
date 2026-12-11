@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:weather_bloc_app/constant/app_theme.dart';
 import 'package:weather_bloc_app/controller/weather_controller.dart';
 import 'package:weather_bloc_app/view/home_screen.dart';

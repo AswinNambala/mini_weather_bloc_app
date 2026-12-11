@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_bloc_app/controller/weather_controller.dart';
 import 'package:weather_bloc_app/view/home_screen.dart';
@@ -43,16 +43,16 @@ void main() {
       await tester.tap(find.text('Search Weather'));
       await tester.pump();
 
-      expect(find.text('Error Identified'), findsOneWidget);
+      expect(find.text('City Name Required'), findsOneWidget);
       expect(
-        find.text('Please enter any city name to see weather'),
+        find.text('Please enter a city name to check the weather.'),
         findsOneWidget,
       );
 
       // Let the 3-second snackbar auto-dismiss timer complete cleanly
       await tester.pump(const Duration(seconds: 3));
       await tester.pump();
-      expect(find.text('Error Identified'), findsNothing);
+      expect(find.text('City Name Required'), findsNothing);
     });
 
     testWidgets('submitting a city navigates through loading to WeatherDetails',

@@ -1,7 +1,8 @@
 import 'dart:collection';
 import 'dart:developer';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:weather_bloc_app/model/weather_class.dart';
+import 'package:weather_bloc_app/model/weather_exception.dart';
 import 'package:weather_bloc_app/model/weather_repository.dart';
 
 enum WeatherStatus { initial, loading, loaded, error }
@@ -14,6 +15,8 @@ class WeatherController extends ChangeNotifier {
   WeatherStatus _status = WeatherStatus.initial;
   double _progress = 0;
   WeatherClass? _weather;
+  WeatherErrorType? _errorType;
+  String? _errorTitle;
   String? _errorMessage;
   String _errorCity = '';
   ThemeMode _themeMode = ThemeMode.light;
@@ -22,6 +25,8 @@ class WeatherController extends ChangeNotifier {
   WeatherStatus get status => _status;
   double get progress => _progress;
   WeatherClass? get weather => _weather;
+  WeatherErrorType? get errorType => _errorType;
+  String? get errorTitle => _errorTitle;
   String? get errorMessage => _errorMessage;
   String get errorCity => _errorCity;
   ThemeMode get themeMode => _themeMode;
@@ -51,28 +56,39 @@ class WeatherController extends ChangeNotifier {
     final trimmedCity = city.trim();
     _status = WeatherStatus.loading;
     _progress = 0.2;
+    _errorType = null;
+    _errorTitle = null;
+    _errorMessage = null;
+    _errorCity = '';
     notifyListeners();
-    log('error form controller .2 $trimmedCity');
+    log('fetching weather (20%) for $trimmedCity');
 
     await Future.delayed(const Duration(milliseconds: 300));
     _progress = 0.5;
     notifyListeners();
-    log('error form controller .5 $trimmedCity');
+    log('fetching weather (50%) for $trimmedCity');
 
     try {
       final fetchedWeather = await repository.fetchWeatherData(trimmedCity);
       _progress = 0.9;
       notifyListeners();
       await Future.delayed(const Duration(milliseconds: 200));
-      log('error form controller .9 $trimmedCity');
-      await repository.sendCity(trimmedCity);
+      log('fetching weather (90%) for $trimmedCity');
+      try {
+        await repository.sendCity(trimmedCity);
+      } catch (e) {
+        log('postSearchCity failed (non-fatal): $e');
+      }
       _recordRecentSearch(fetchedWeather.city);
       _weather = fetchedWeather;
       _status = WeatherStatus.loaded;
       notifyListeners();
       log('from controller class ${fetchedWeather.toString()}');
     } catch (e) {
-      _errorMessage = e.toString();
+      final weatherError = WeatherException.fromError(e, city: trimmedCity);
+      _errorType = weatherError.type;
+      _errorTitle = weatherError.title;
+      _errorMessage = weatherError.message;
       _errorCity = trimmedCity;
       _status = WeatherStatus.error;
       notifyListeners();
@@ -83,6 +99,8 @@ class WeatherController extends ChangeNotifier {
     _status = WeatherStatus.initial;
     _progress = 0;
     _weather = null;
+    _errorType = null;
+    _errorTitle = null;
     _errorMessage = null;
     _errorCity = '';
     notifyListeners();

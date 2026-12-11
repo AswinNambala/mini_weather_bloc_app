@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_bloc_app/controller/weather_controller.dart';
+import 'package:weather_bloc_app/model/weather_exception.dart';
 import '../helpers/test_helpers.dart';
 
 void main() {
@@ -71,7 +73,7 @@ void main() {
 
     test('fetchWeather transitions to error state on repository failure', () async {
       final repo = FakeWeatherRepository(
-        errorToThrow: Exception('failed to load weather data'),
+        errorToThrow: WeatherException.cityNotFound('Atlantis'),
       );
       final controller = WeatherController(repo);
 
@@ -79,9 +81,28 @@ void main() {
 
       expect(controller.status, WeatherStatus.error);
       expect(controller.errorCity, 'Atlantis');
-      expect(controller.errorMessage, contains('failed to load weather data'));
+      expect(controller.errorType, WeatherErrorType.cityNotFound);
+      expect(controller.errorTitle, 'City Not Found');
+      expect(controller.errorMessage, contains('Atlantis'));
       expect(controller.weather, isNull);
       expect(repo.sentCities, isEmpty);
+    });
+
+    test('fetchWeather maps SocketException to noInternet error', () async {
+      final repo = FakeWeatherRepository(
+        errorToThrow: const SocketException('Network is unreachable'),
+      );
+      final controller = WeatherController(repo);
+
+      await controller.fetchWeather('London');
+
+      expect(controller.status, WeatherStatus.error);
+      expect(controller.errorType, WeatherErrorType.noInternet);
+      expect(controller.errorTitle, 'No Internet Connection');
+      expect(
+        controller.errorMessage,
+        contains('Your internet is turned off or unavailable'),
+      );
     });
 
     test('clearWeather resets state back to initial', () async {

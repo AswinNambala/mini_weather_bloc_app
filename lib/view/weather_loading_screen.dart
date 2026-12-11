@@ -1,5 +1,5 @@
 import 'dart:developer';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:weather_bloc_app/constant/app_theme.dart';
 import 'package:weather_bloc_app/controller/weather_controller.dart';
 import 'package:weather_bloc_app/view/weather_detail.dart';
@@ -66,6 +66,9 @@ class _WheatherLoadingState extends State<WheatherLoading>
         MaterialPageRoute(
           builder: (context) => WeatherErrorScreen(
             city: failedCity,
+            errorType: _controller!.errorType,
+            title: _controller!.errorTitle,
+            message: _controller!.errorMessage,
           ),
         ),
       );
